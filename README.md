@@ -203,3 +203,11 @@ CppML/
 ## License
 
 MIT License
+
+---
+
+## Benchmark interpretation and reproducibility
+
+The tables above contain results from the benchmark runs recorded in this repository. The portfolio case study also reports a separate profiled CUDA run on the same laptop class: 13.795 ms CPU versus 3.806 ms CUDA (3.624×) for an 8,192 × 32, 20-epoch workload. Do not merge these measurements into one table: they are separate recorded runs and may differ because of benchmark revisions or measurement conditions. The approximately 5× kernel-path improvement compares an earlier profiled CUDA path (about 19.7 ms) with the optimized path (about 3.8 ms); it is not an end-to-end speedup claim across arbitrary workloads.
+
+The portfolio records 141/141 CPU-only tests and 191/191 CUDA-enabled tests passing. These are recorded test results, not a guarantee for every compiler, driver, or GPU. Larger QR workloads remain a known performance limitation, and sanitizer validation is incomplete. Re-run the test suite and benchmarks on the target machine before relying on these figures.
