@@ -211,3 +211,35 @@ MIT License
 The tables above contain results from the benchmark runs recorded in this repository. The portfolio case study also reports a separate profiled CUDA run on the same laptop class: 13.795 ms CPU versus 3.806 ms CUDA (3.624×) for an 8,192 × 32, 20-epoch workload. Do not merge these measurements into one table: they are separate recorded runs and may differ because of benchmark revisions or measurement conditions. The approximately 5× kernel-path improvement compares an earlier profiled CUDA path (about 19.7 ms) with the optimized path (about 3.8 ms); it is not an end-to-end speedup claim across arbitrary workloads.
 
 The portfolio records 141/141 CPU-only tests and 191/191 CUDA-enabled tests passing. These are recorded test results, not a guarantee for every compiler, driver, or GPU. Larger QR workloads remain a known performance limitation, and sanitizer validation is incomplete. Re-run the test suite and benchmarks on the target machine before relying on these figures.
+
+---
+
+## Visual execution flow
+
+```mermaid
+flowchart TB
+    A(["C++ API / Python binding"]) --> B["Matrix and Vector inputs"]
+    B --> C["Numerical operation / model request"]
+    C --> D{"Execution backend"}
+    D -->|CPU| E["C++ CPU kernels"]
+    D -->|CUDA| F["CUDA kernels"]
+    D -->|AUTO| G{"Workload threshold"}
+    G -->|Small workload| E
+    G -->|Large workload| F
+    E --> H["Solver / model result"]
+    F --> H
+    H --> I["Metrics and predictions"]
+    I --> J(["C++ result or pybind11 Python object"])
+    classDef input fill:#e8f1ff,stroke:#356ac3,color:#142b4d
+    classDef core fill:#f1eaff,stroke:#7952b3,color:#30204b
+    classDef decision fill:#fff2d9,stroke:#b7791f,color:#4a3210
+    classDef backend fill:#dff3f2,stroke:#278b86,color:#153d3a
+    classDef output fill:#e6f5ed,stroke:#27835a,color:#153d2b
+    class A,B input
+    class C core
+    class D,G decision
+    class E,F,H backend
+    class I,J output
+```
+
+AUTO backend selection is workload-dependent: CUDA launch and transfer overhead can outweigh GPU parallelism on small inputs.
